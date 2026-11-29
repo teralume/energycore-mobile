@@ -670,7 +670,7 @@ class _RoomCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.strings.text('rooms'),
+              context.strings.text('consumptionByRoom'),
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
