@@ -43,6 +43,8 @@ class _WorkplacePageState extends State<WorkplacePage> {
           appBar: AppBar(
             title: Text(context.strings.text('spaces')),
             bottom: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(text: context.strings.text('sites')),
                 Tab(text: context.strings.text('rooms')),

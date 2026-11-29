@@ -99,136 +99,145 @@ class _AlertsTabState extends State<_AlertsTab> {
           return true;
         })
         .toList(growable: false);
-    return Stack(
+    return Column(
       children: [
-        ModuleBody(
-          loading: controller.isLoading,
-          failure: controller.failure,
-          empty: controller.alerts.isEmpty,
-          onRetry: controller.load,
-          emptyTitle: context.strings.text('noAlerts'),
-          child: RefreshIndicator(
-            onRefresh: controller.load,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(
-                        value: 'ALL',
-                        label: Text(context.strings.text('all')),
-                      ),
-                      ButtonSegment(
-                        value: 'UNREAD',
-                        label: Text(context.strings.text('unread')),
-                      ),
-                      ButtonSegment(
-                        value: 'CRITICAL',
-                        label: Text(context.strings.text('critical')),
-                      ),
-                    ],
-                    selected: {filter},
-                    onSelectionChanged: (value) =>
-                        setState(() => filter = value.first),
+        Expanded(
+          child: ModuleBody(
+            loading: controller.isLoading,
+            failure: controller.failure,
+            empty: controller.alerts.isEmpty,
+            onRetry: controller.load,
+            emptyTitle: context.strings.text('noAlerts'),
+            child: RefreshIndicator(
+              onRefresh: controller.load,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(
+                          value: 'ALL',
+                          label: Text(context.strings.text('all')),
+                        ),
+                        ButtonSegment(
+                          value: 'UNREAD',
+                          label: Text(context.strings.text('unread')),
+                        ),
+                        ButtonSegment(
+                          value: 'CRITICAL',
+                          label: Text(context.strings.text('critical')),
+                        ),
+                      ],
+                      selected: {filter},
+                      onSelectionChanged: (value) =>
+                          setState(() => filter = value.first),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: ResponsiveRecordList(
-                    children: alerts
-                        .map(
-                          (alert) => Opacity(
-                            opacity: alert.read ? 0.78 : 1,
-                            child: RecordCard(
-                              icon: _alertIcon(alert.level),
-                              title: alert.title,
-                              subtitle: alert.message,
-                              trailing: StatusPill(
-                                label: alert.level,
-                                positive: const [
-                                  'STABLE',
-                                  'SUCCESS',
-                                ].contains(alert.level),
-                              ),
-                              details: [
-                                alert.sourceLabel,
-                                if (alert.createdAt != null)
-                                  _date(alert.createdAt!),
-                              ],
-                              actions: [
-                                FilledButton.tonalIcon(
-                                  onPressed: () => _showAlert(context, alert),
-                                  icon: const Icon(Icons.visibility_outlined),
-                                  label: Text(context.strings.text('details')),
+                  Expanded(
+                    child: ResponsiveRecordList(
+                      children: alerts
+                          .map(
+                            (alert) => Opacity(
+                              opacity: alert.read ? 0.78 : 1,
+                              child: RecordCard(
+                                icon: _alertIcon(alert.level),
+                                title: alert.title,
+                                subtitle: alert.message,
+                                trailing: StatusPill(
+                                  label: alert.level,
+                                  positive: const [
+                                    'STABLE',
+                                    'SUCCESS',
+                                  ].contains(alert.level),
                                 ),
-                                if (!alert.read)
+                                details: [
+                                  alert.sourceLabel,
+                                  if (alert.createdAt != null)
+                                    _date(alert.createdAt!),
+                                ],
+                                actions: [
+                                  FilledButton.tonalIcon(
+                                    onPressed: () => _showAlert(context, alert),
+                                    icon: const Icon(Icons.visibility_outlined),
+                                    label: Text(
+                                      context.strings.text('details'),
+                                    ),
+                                  ),
+                                  if (!alert.read)
+                                    TextButton.icon(
+                                      onPressed: controller.isMutating
+                                          ? null
+                                          : () => runAction(
+                                              context,
+                                              controller.markRead(alert),
+                                            ),
+                                      icon: const Icon(Icons.done_rounded),
+                                      label: Text(
+                                        context.strings.text('markRead'),
+                                      ),
+                                    ),
+                                  if (!alert.resolved)
+                                    FilledButton.tonalIcon(
+                                      onPressed: controller.isMutating
+                                          ? null
+                                          : () => runAction(
+                                              context,
+                                              controller.resolve(alert),
+                                            ),
+                                      icon: const Icon(Icons.task_alt_rounded),
+                                      label: Text(
+                                        context.strings.text('resolve'),
+                                      ),
+                                    ),
                                   TextButton.icon(
                                     onPressed: controller.isMutating
                                         ? null
                                         : () => runAction(
                                             context,
-                                            controller.markRead(alert),
+                                            controller.dismiss(alert),
                                           ),
-                                    icon: const Icon(Icons.done_rounded),
+                                    icon: const Icon(
+                                      Icons.visibility_off_outlined,
+                                    ),
                                     label: Text(
-                                      context.strings.text('markRead'),
+                                      context.strings.text('dismiss'),
                                     ),
                                   ),
-                                if (!alert.resolved)
-                                  FilledButton.tonalIcon(
+                                  TextButton.icon(
                                     onPressed: controller.isMutating
                                         ? null
-                                        : () => runAction(
-                                            context,
-                                            controller.resolve(alert),
-                                          ),
-                                    icon: const Icon(Icons.task_alt_rounded),
-                                    label: Text(
-                                      context.strings.text('resolve'),
+                                        : () => _deleteAlert(context, alert),
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
                                     ),
+                                    label: Text(context.strings.text('delete')),
                                   ),
-                                TextButton.icon(
-                                  onPressed: controller.isMutating
-                                      ? null
-                                      : () => runAction(
-                                          context,
-                                          controller.dismiss(alert),
-                                        ),
-                                  icon: const Icon(
-                                    Icons.visibility_off_outlined,
-                                  ),
-                                  label: Text(context.strings.text('dismiss')),
-                                ),
-                                TextButton.icon(
-                                  onPressed: controller.isMutating
-                                      ? null
-                                      : () => _deleteAlert(context, alert),
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                  ),
-                                  label: Text(context.strings.text('delete')),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        )
-                        .toList(growable: false),
+                          )
+                          .toList(growable: false),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-        Positioned(
-          right: 20,
-          bottom: 20,
-          child: FloatingActionButton.extended(
-            heroTag: 'create-alert',
-            onPressed: controller.isMutating || !widget.canCreate
-                ? null
-                : () => _createAlert(context),
-            icon: const Icon(Icons.add_alert_outlined),
-            label: Text(context.strings.text('newAlert')),
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FloatingActionButton.extended(
+              heroTag: 'create-alert',
+              onPressed: controller.isMutating || !widget.canCreate
+                  ? null
+                  : () => _createAlert(context),
+              icon: const Icon(Icons.add_alert_outlined),
+              label: Text(context.strings.text('newAlert')),
+            ),
           ),
         ),
       ],
